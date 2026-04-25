@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "472401199026",
+    "project_id": "taskio-a99ad",
+    "storage_bucket": "taskio-a99ad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:472401199026:android:a705f66739c808b3692eab",
+        "android_client_info": {
+          "package_name": "com.example.taskio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXNOiZZ10Joj4NgJ8MaG1J0r7k9AZt1hg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
