@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'features/auth/splash_screen.dart';
+import 'package:taskio/core/theme/theme_provider.dart';
+import 'features/auth/screens/splash_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  // للتجربة فقط، سيبيها لو عايزة تشوفي لوج الـ API
+  // ApiService.testApi();
+
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
 }
 
-// 🔥 Theme controller
-final ValueNotifier<ThemeMode> themeNotifier =
-ValueNotifier(ThemeMode.light);
-
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, currentMode, _) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          themeMode: currentMode,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentThemeMode = ref.watch(themeModeNotifierProvider);
 
-          // LIGHT
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      themeMode: currentThemeMode,
+
           theme: ThemeData(
             brightness: Brightness.light,
             primaryColor: const Color(0xFF4F46E5),
@@ -39,7 +42,6 @@ class MyApp extends StatelessWidget {
             ),
           ),
 
-          // DARK
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             primaryColor: const Color(0xFF4F46E5),
@@ -56,10 +58,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
 
-          // 🔥 START
           home: const SplashScreen(),
         );
-      },
-    );
   }
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 // 👇 لازم دول يكونوا screens حقيقية عندك
-import 'package:taskio/features/shared/screens/home_screen.dart';
-import 'package:taskio/features/shared/screens/tasks_screen.dart';
-import 'package:taskio/features/shared/screens/projects_screen.dart';
-import 'package:taskio/features/shared/screens/chat_screen.dart';
-import 'package:taskio/features/shared/screens/me_screen.dart';
+import 'package:taskio/features/home/screens/home_screen.dart';
+import 'package:taskio/features/tasks/screens/tasks_screen.dart';
+import 'package:taskio/features/projects/screens/projects_screen.dart';
+import 'package:taskio/features/chat/screens/chat_screen.dart';
+import 'package:taskio/features/profile/screens/me_screen.dart';
 
 class EmployeeShell extends StatefulWidget {
   const EmployeeShell({super.key});

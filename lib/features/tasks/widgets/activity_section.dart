@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../task_card.dart';
+import 'task_card.dart';
 
 class TasksSection extends StatelessWidget {
   const TasksSection({super.key});

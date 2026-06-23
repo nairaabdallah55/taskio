@@ -130,6 +130,7 @@ void showCreateTaskSheet(BuildContext context) {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
+                        debugPrint("Create Task: ${titleController.text}, priority: $priority, assignee: $assignee");
                         Navigator.pop(context);
                       },
                       child: const Text("Create Task"),

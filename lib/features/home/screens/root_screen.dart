@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '/features/shared/screens/home_screen.dart';
-import '/features/shared/screens/dashboard_screen.dart';
+import 'package:taskio/features/home/screens/home_screen.dart';
+import 'package:taskio/features/dashboard/screens/dashboard_screen.dart';
 
 class RootScreen extends StatefulWidget {
   const RootScreen({

@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '/features/auth/splash_screen.dart';
-import '/features/auth/role_selector_screen.dart';
+import 'package:taskio/features/auth/screens/splash_screen.dart';
+import 'package:taskio/features/auth/screens/role_selector_screen.dart';
 
-import '/features/employee/employee_shell.dart';
-import '/features/manager/manager_main_screen.dart';
+import 'package:taskio/features/employee/employee_shell.dart';
+import 'package:taskio/features/manager/manager_main_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/splash',

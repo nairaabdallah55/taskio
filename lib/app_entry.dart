@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'features/auth/login_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:taskio/core/providers/storage_provider.dart';
+import 'features/auth/screens/login_screen.dart';
 import 'features/employee/main/main_screen.dart';
 
-class AppEntry extends StatefulWidget {
+class AppEntry extends ConsumerStatefulWidget {
   const AppEntry({super.key});
 
   @override
-  State<AppEntry> createState() => _AppEntryState();
+  ConsumerState<AppEntry> createState() => _AppEntryState();
 }
 
-class _AppEntryState extends State<AppEntry> {
-  final storage = const FlutterSecureStorage();
+class _AppEntryState extends ConsumerState<AppEntry> {
 
   @override
   void initState() {
@@ -20,6 +20,7 @@ class _AppEntryState extends State<AppEntry> {
   }
 
   Future<void> _checkFlow() async {
+    final storage = ref.read(secureStorageProvider);
     final token = await storage.read(key: "refresh_token");
 
     await Future.delayed(const Duration(milliseconds: 1200));
@@ -39,7 +40,7 @@ class _AppEntryState extends State<AppEntry> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const MainScreen(),
+          builder: (_) => const MainScreen(isManager: false),
         ),
       );
     }

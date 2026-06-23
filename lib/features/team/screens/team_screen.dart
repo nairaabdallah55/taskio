@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:taskio/features/shared/widgets/app_bar_widget.dart';
-import 'team_profile_screen.dart';
+import 'package:taskio/features/team/widgets/team_card.dart';
 
 class TeamScreen extends StatefulWidget {
   const TeamScreen({super.key});
@@ -200,7 +200,7 @@ class _TeamScreenState extends State<TeamScreen> {
             child: ListView(
               padding: const EdgeInsets.all(12),
               children: filteredUsers.map((u) {
-                return _TeamCard(
+                return TeamCard(
                   initials: u["initials"],
                   name: u["name"],
                   role: u["role"],
@@ -247,89 +247,6 @@ class _TeamScreenState extends State<TeamScreen> {
             const SizedBox(width: 6),
             Text("(${statusCount[title]})"),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-//////////////////////////////////////////////////////
-/// TEAM CARD + NAVIGATION
-//////////////////////////////////////////////////////
-
-class _TeamCard extends StatelessWidget {
-  final String initials;
-  final String name;
-  final String role;
-  final double progress;
-  final String status;
-  final String app;
-  final String time;
-  final bool isDark;
-
-  const _TeamCard({
-    required this.initials,
-    required this.name,
-    required this.role,
-    required this.progress,
-    required this.status,
-    required this.app,
-    required this.time,
-    required this.isDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TeamProfileScreen(
-              initials: initials,
-              name: name,
-              role: role,
-              status: status,
-              app: app,
-              time: time,
-              progress: progress,
-            ),
-          ),
-        );
-      },
-      child: Card(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        elevation: 0.5,
-        margin: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor:
-            isDark ? Colors.grey.shade800 : Colors.grey.shade200,
-            child: Text(initials),
-          ),
-          title: Text(name),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(role),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  const Icon(Icons.computer, size: 14),
-                  const SizedBox(width: 4),
-                  Text(app),
-                  const SizedBox(width: 10),
-                  const Icon(Icons.access_time, size: 14),
-                  const SizedBox(width: 4),
-                  Text(time),
-                ],
-              ),
-            ],
-          ),
-          trailing: Text(
-            "${(progress * 100).toInt()}%",
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
         ),
       ),
     );

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:taskio/features/shared/screens/home_screen.dart';
-import 'package:taskio/features/shared/screens/dashboard_screen.dart';
-import 'package:taskio/features/shared/screens/team_screen.dart';
-import 'package:taskio/features/shared/screens/tasks_screen.dart';
-import 'package:taskio/features/shared/screens/projects_screen.dart';
-import 'package:taskio/features/shared/screens/chat_screen.dart';
-import 'package:taskio/features/shared/screens/me_screen.dart';
+import 'package:taskio/features/home/screens/home_screen.dart';
+import 'package:taskio/features/dashboard/screens/dashboard_screen.dart';
+import 'package:taskio/features/team/screens/team_screen.dart';
+import 'package:taskio/features/tasks/screens/tasks_screen.dart';
+import 'package:taskio/features/projects/screens/projects_screen.dart';
+import 'package:taskio/features/chat/screens/chat_screen.dart';
+import 'package:taskio/features/profile/screens/me_screen.dart';
 
 class MainScreen extends StatefulWidget {
   final bool isManager;
@@ -27,7 +27,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final isManager = widget.isManager;
 
-    final screens = isManager
+    final List<Widget> screens = isManager
         ? [
       const DashboardScreen(),
       const TeamScreen(),
@@ -44,7 +44,7 @@ class _MainScreenState extends State<MainScreen> {
       const MeScreen(),
     ];
 
-    final items = isManager
+    final List<BottomNavigationBarItem> items = isManager
         ? const [
       BottomNavigationBarItem(
         icon: Icon(Icons.dashboard),
@@ -99,13 +99,13 @@ class _MainScreenState extends State<MainScreen> {
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
+        type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF4F46E5),
         unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
 
-        onTap: (i) {
+        onTap: (index) {
           setState(() {
-            currentIndex = i;
+            currentIndex = index;
           });
         },
 

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 // 👇 تأكدي إن دول screens حقيقية عندك
-import 'package:taskio/features/shared/screens/dashboard_screen.dart';
-import 'package:taskio/features/shared/screens/team_screen.dart';
-import 'package:taskio/features/shared/screens/tasks_screen.dart';
-import 'package:taskio/features/shared/screens/projects_screen.dart';
-import 'package:taskio/features/shared/screens/chat_screen.dart';
-import 'package:taskio/features/shared/screens/me_screen.dart';
+import 'package:taskio/features/dashboard/screens/dashboard_screen.dart';
+import 'package:taskio/features/team/screens/team_screen.dart';
+import 'package:taskio/features/tasks/screens/tasks_screen.dart';
+import 'package:taskio/features/projects/screens/projects_screen.dart';
+import 'package:taskio/features/chat/screens/chat_screen.dart';
+import 'package:taskio/features/profile/screens/me_screen.dart';
 
 class ManagerShell extends StatefulWidget {
   const ManagerShell({super.key});

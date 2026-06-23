@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:taskio/core/storage/app_storage.dart';
+import '../../employee/main/main_screen.dart';
 import 'role_selector_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -22,12 +24,25 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const RoleSelectorScreen(),
-      ),
-    );
+    final token = await AppStorage.getToken();
+
+    if (!mounted) return;
+
+    if (token != null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const MainScreen(isManager: false),
+        ),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const RoleSelectorScreen(),
+        ),
+      );
+    }
   }
 
   @override
@@ -42,8 +57,10 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: 20),
             const CircularProgressIndicator(color: Colors.white),
             const SizedBox(height: 10),
-            const Text("Loading...",
-                style: TextStyle(color: Colors.white)),
+            const Text(
+              "Loading...",
+              style: TextStyle(color: Colors.white),
+            ),
           ],
         ),
       ),

@@ -1,4 +1,3 @@
-import 'dart:async';
 
 typedef VoidCallback = void Function();
 

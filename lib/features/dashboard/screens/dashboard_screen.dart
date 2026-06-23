@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:taskio/features/shared/widgets/app_bar_widget.dart';
-import 'package:taskio/features/shared/widgets/notifications_dropdown.dart';
-import '/features/shared/screens/team_reports_screen.dart';
+import 'package:taskio/features/notifications/widgets/notifications_dropdown.dart';
+import 'package:taskio/features/dashboard/widgets/dashboard_stat_box.dart';
+import 'package:taskio/features/team/widgets/team_tile.dart';
+import 'package:taskio/features/team/screens/team_reports_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  final VoidCallback? onToggle;
+  const DashboardScreen({super.key, this.onToggle});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -52,7 +55,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
-      // ❌ مفيش onToggle خالص هنا
       appBar: AppBarWidget(
         notifications: notifications,
       ),
@@ -96,25 +98,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               children:  [
                 Expanded(
-                  child: _StatBox(
+                  child: DashboardStatBox(
                     title: "Online Now",
                     value: "5",
                     icon: Icons.people,
                     color: Colors.green,
                   ),
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: _StatBox(
+                  child: DashboardStatBox(
                     title: "Checked In",
                     value: "6",
                     icon: Icons.check_circle,
                     color: Colors.lightGreen,
                   ),
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: _StatBox(
+                  child: DashboardStatBox(
                     title: "Avg Score",
                     value: "84%",
                     icon: Icons.trending_up,
@@ -190,57 +192,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             Expanded(
               child: ListView(
-                children:  [
-                  _TeamTile(
+                children: const [
+                  TeamTile(
                     initials: "SC",
                     name: "Sarah Chen",
                     role: "Engineering · VS Code",
                     status: "Active",
                     score: "94%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "JW",
                     name: "James Wilson",
                     role: "Design · Figma",
                     status: "Active",
                     score: "88%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "AT",
                     name: "Alex Thompson",
                     role: "Product · Notion",
                     status: "Active",
                     score: "91%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "CL",
                     name: "Chris Lee",
                     role: "Engineering · Terminal",
                     status: "Active",
                     score: "96%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "MG",
                     name: "Maria Garcia",
                     role: "Engineering · —",
                     status: "On Break",
                     score: "82%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "DP",
                     name: "David Park",
                     role: "Engineering · Chrome",
                     status: "Idle",
                     score: "65%",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "ER",
                     name: "Emma Roberts",
                     role: "Marketing",
                     status: "Offline",
                     score: "",
                   ),
-                  _TeamTile(
+                  TeamTile(
                     initials: "OB",
                     name: "Olivia Brown",
                     role: "Design",
@@ -251,82 +253,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-class _StatBox extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _StatBox({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Icon(icon, color: color),
-        const SizedBox(height: 5),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
-        Text(title),
-      ],
-    );
-  }
-}
-class _TeamTile extends StatelessWidget {
-  final String initials;
-  final String name;
-  final String role;
-  final String status;
-  final String score;
-
-  const _TeamTile({
-    required this.initials,
-    required this.name,
-    required this.role,
-    required this.status,
-    required this.score,
-  });
-
-  Color getColor() {
-    switch (status) {
-      case "Active":
-        return Colors.green;
-      case "On Break":
-        return Colors.orange;
-      case "Idle":
-        return Colors.amber;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: ListTile(
-        leading: CircleAvatar(child: Text(initials)),
-        title: Text(name),
-        subtitle: Text(role),
-        trailing: Text(
-          status,
-          style: TextStyle(
-            color: getColor(),
-            fontWeight: FontWeight.bold,
-          ),
         ),
       ),
     );
