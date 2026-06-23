@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:taskio/features/manager/providers/manager_provider.dart';
 
-class TeamReportsScreen extends StatelessWidget {
+class TeamReportsScreen extends ConsumerWidget {
   const TeamReportsScreen({super.key});
 
   BoxDecoration cardDecoration(BuildContext context) {
@@ -9,13 +11,11 @@ class TeamReportsScreen extends StatelessWidget {
     return BoxDecoration(
       color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
       borderRadius: BorderRadius.circular(16),
-
       border: Border.all(
         color: isDark
             ? Colors.white.withOpacity(0.05)
             : Colors.grey.shade300,
       ),
-
       boxShadow: isDark
           ? []
           : [
@@ -29,177 +29,198 @@ class TeamReportsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dashboardAsync = ref.watch(managerDashboardNotifierProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Team Reports"),
+        actions: [
+          IconButton(
+            onPressed: () => ref.read(managerDashboardNotifierProvider.notifier).refresh(),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
+      body: dashboardAsync.when(
+        data: (data) {
+          if (data == null) {
+            return const Center(child: Text("No report data available"));
+          }
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // =========================
-            // TOP STATS
-            // =========================
-            Row(
-              children: [
-                _ReportStat(
-                  title: "Team Avg Score",
-                  value: "86%",
-                  icon: Icons.trending_up,
-                  color: Colors.blue,
-                  decoration: cardDecoration(context),
-                ),
-                _ReportStat(
-                  title: "Avg Hours/Day",
-                  value: "7.4h",
-                  icon: Icons.access_time,
-                  color: Colors.greenAccent,
-                  decoration: cardDecoration(context),
-                ),
-              ],
-            ),
+          final stats = data["data"] ?? {};
+          final teamPerformance = stats["teamPerformance"]?.toString() ?? "0%";
+          final activeEmployees = stats["activeEmployees"]?.toString() ?? "0";
+          final tasksDone = stats["tasksDone"]?.toString() ?? "0";
+          final alerts = stats["alerts"]?.toString() ?? "0";
 
-            const SizedBox(height: 10),
+          final List<dynamic> teamMembers = stats["teamMembers"] ?? [];
 
-            Row(
-              children: [
-                _ReportStat(
-                  title: "Tasks Completed",
-                  value: "47",
-                  icon: Icons.check_circle,
-                  color: Colors.green,
-                  decoration: cardDecoration(context),
-                ),
-                _ReportStat(
-                  title: "Active Alerts",
-                  value: "2",
-                  icon: Icons.warning,
-                  color: Colors.orange,
-                  decoration: cardDecoration(context),
-                ),
-              ],
-            ),
+          // Sort members by productivityScore descending for leaderboard
+          final leaderboard = List<dynamic>.from(teamMembers);
+          leaderboard.sort((a, b) {
+            final scoreA = a["productivityScore"] ?? 0;
+            final scoreB = b["productivityScore"] ?? 0;
+            return scoreB.compareTo(scoreA);
+          });
 
-            const SizedBox(height: 20),
+          // Calculate department metrics dynamically
+          final Map<String, List<dynamic>> departmentsMap = {};
+          for (var member in teamMembers) {
+            final dept = member["department"] ?? "General";
+            departmentsMap.putIfAbsent(dept, () => []).add(member);
+          }
 
-            // =========================
-            // WEEKLY TREND
-            // =========================
-            Container(
-              width: double.infinity,
+          return RefreshIndicator(
+            onRefresh: () => ref.read(managerDashboardNotifierProvider.notifier).refresh(),
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              decoration: cardDecoration(context),
+              physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    "Weekly Trend",
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 10),
-
+                children: [
+                  // =========================
+                  // TOP STATS
+                  // =========================
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _DayStat(day: "Mon", value: "82%"),
-                      _DayStat(day: "Tue", value: "87%"),
-                      _DayStat(day: "Wed", value: "79%"),
-                      _DayStat(day: "Thu", value: "85%"),
-                      _DayStat(day: "Fri", value: "84%"),
+                      _ReportStat(
+                        title: "Team Performance",
+                        value: teamPerformance,
+                        icon: Icons.trending_up,
+                        color: Colors.blue,
+                        decoration: cardDecoration(context),
+                      ),
+                      _ReportStat(
+                        title: "Active Users",
+                        value: activeEmployees,
+                        icon: Icons.access_time,
+                        color: Colors.greenAccent,
+                        decoration: cardDecoration(context),
+                      ),
                     ],
-                  )
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // =========================
-            // LEADERBOARD
-            // =========================
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: cardDecoration(context),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    "PRODUCTIVITY LEADERBOARD",
-                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _ReportStat(
+                        title: "Tasks Completed",
+                        value: tasksDone,
+                        icon: Icons.check_circle,
+                        color: Colors.green,
+                        decoration: cardDecoration(context),
+                      ),
+                      _ReportStat(
+                        title: "Active Alerts",
+                        value: alerts,
+                        icon: Icons.warning,
+                        color: Colors.orange,
+                        decoration: cardDecoration(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // =========================
+                  // LEADERBOARD
+                  // =========================
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: cardDecoration(context),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "PRODUCTIVITY LEADERBOARD",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 10),
+                        if (leaderboard.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20.0),
+                            child: Center(child: Text("No data available")),
+                          )
+                        else
+                          ...leaderboard.take(6).map((member) {
+                            final firstName = member["firstName"] ?? "";
+                            final lastName = member["lastName"] ?? "";
+                            final fullName = "$firstName $lastName".trim();
+                            final name = fullName.isNotEmpty ? fullName : (member["email"] ?? "Employee");
+                            final score = "${member["productivityScore"] ?? 0}%";
+                            final status = member["status"] ?? "Offline";
+                            
+                            return _LeaderTile(name, score, status);
+                          }),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // =========================
+                  // DEPARTMENTS TITLE
+                  // =========================
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "BY DEPARTMENT",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // =========================
+                  // DEPARTMENTS LIST
+                  // =========================
+                  if (departmentsMap.isEmpty)
+                    const Center(child: Text("No department data"))
+                  else
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: (departmentsMap.length / 2).ceil(),
+                      itemBuilder: (context, index) {
+                        final keys = departmentsMap.keys.toList();
+                        final leftIndex = index * 2;
+                        final rightIndex = leftIndex + 1;
 
-                  _LeaderTile("Chris Lee", "96%", "8.1h/day"),
-                  _LeaderTile("Sarah Chen", "94%", "7.9h/day"),
-                  _LeaderTile("Alex Thompson", "91%", "7.5h/day"),
-                  _LeaderTile("James Wilson", "88%", "8h/day"),
-                  _LeaderTile("Maria Garcia", "82%", "6.8h/day"),
-                  _LeaderTile("David Park", "65%", "5.2h/day"),
+                        final leftKey = keys[leftIndex];
+                        final leftMembers = departmentsMap[leftKey]!;
+                        final leftAvgScore = leftMembers.map((e) => (e["productivityScore"] as num?) ?? 0).reduce((a, b) => a + b) / leftMembers.length;
+
+                        final rightKey = rightIndex < keys.length ? keys[rightIndex] : null;
+                        final rightMembers = rightKey != null ? departmentsMap[rightKey]! : null;
+                        final rightAvgScore = rightMembers != null
+                            ? rightMembers.map((e) => (e["productivityScore"] as num?) ?? 0).reduce((a, b) => a + b) / rightMembers.length
+                            : 0.0;
+
+                        return Row(
+                          children: [
+                            _DepartmentCard(
+                              name: leftKey,
+                              people: leftMembers.length.toString(),
+                              score: "${leftAvgScore.toInt()}%",
+                              tasks: "Active department",
+                            ),
+                            if (rightKey != null)
+                              _DepartmentCard(
+                                name: rightKey,
+                                people: rightMembers!.length.toString(),
+                                score: "${rightAvgScore.toInt()}%",
+                                tasks: "Active department",
+                              )
+                            else
+                              const Expanded(child: SizedBox()),
+                          ],
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 20),
-
-            // =========================
-            // DEPARTMENTS TITLE
-            // =========================
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "BY DEPARTMENT",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // =========================
-            // DEPARTMENTS
-            // =========================
-            Row(
-              children: const [
-                _DepartmentCard(
-                  name: "Engineering",
-                  people: "5",
-                  score: "87%",
-                  tasks: "28 tasks this week",
-                ),
-                _DepartmentCard(
-                  name: "Design",
-                  people: "2",
-                  score: "83%",
-                  tasks: "12 tasks this week",
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            Row(
-              children: const [
-                _DepartmentCard(
-                  name: "Product",
-                  people: "1",
-                  score: "91%",
-                  tasks: "8 tasks this week",
-                ),
-                _DepartmentCard(
-                  name: "Marketing",
-                  people: "1",
-                  score: "72%",
-                  tasks: "5 tasks this week",
-                ),
-              ],
-            ),
-          ],
-        ),
+          );
+        },
+        error: (err, stack) => Center(child: Text("Error fetching report data: $err")),
+        loading: () => const Center(child: CircularProgressIndicator()),
       ),
     );
   }
@@ -238,7 +259,7 @@ class _ReportStat extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: color),
                 const SizedBox(width: 6),
-                Text(title),
+                Expanded(child: Text(title, overflow: TextOverflow.ellipsis)),
               ],
             ),
             const SizedBox(height: 10),
@@ -257,48 +278,26 @@ class _ReportStat extends StatelessWidget {
 }
 
 //////////////////////////////////////////////////////
-/// DAY STAT
-//////////////////////////////////////////////////////
-
-class _DayStat extends StatelessWidget {
-  final String day;
-  final String value;
-
-  const _DayStat({required this.day, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value),
-        const SizedBox(height: 4),
-        Text(day),
-      ],
-    );
-  }
-}
-
-//////////////////////////////////////////////////////
 /// LEADER TILE
 //////////////////////////////////////////////////////
 
 class _LeaderTile extends StatelessWidget {
   final String name;
   final String score;
-  final String hours;
+  final String status;
 
-  const _LeaderTile(this.name, this.score, this.hours);
+  const _LeaderTile(this.name, this.score, this.status);
 
   Color getColor() {
-    final num = int.parse(score.replaceAll("%", ""));
+    final num = int.tryParse(score.replaceAll("%", "")) ?? 0;
     if (num >= 90) return Colors.green;
-    if (num >= 80) return Colors.blue;
+    if (num >= 70) return Colors.blue;
     return Colors.orange;
   }
 
   double getWidth() {
-    final num = int.parse(score.replaceAll("%", ""));
-    return num / 100;
+    final num = int.tryParse(score.replaceAll("%", "")) ?? 0;
+    return num / 100.0;
   }
 
   @override
@@ -311,8 +310,8 @@ class _LeaderTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(score),
-                Text(hours),
+                Text(score, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(status, style: const TextStyle(fontSize: 12, color: Colors.grey)),
               ],
             ),
           ],
@@ -357,13 +356,11 @@ class _DepartmentCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           borderRadius: BorderRadius.circular(16),
-
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.05)
                 : Colors.grey.shade300,
           ),
-
           boxShadow: isDark
               ? []
               : [
@@ -377,25 +374,21 @@ class _DepartmentCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(name, style: const TextStyle(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
             const SizedBox(height: 6),
-
             Row(
               children: [
                 const Icon(Icons.group, size: 16),
                 const SizedBox(width: 4),
                 Text(people),
-
                 const SizedBox(width: 10),
-
                 const Icon(Icons.show_chart, size: 16),
                 const SizedBox(width: 4),
                 Text(score),
               ],
             ),
-
             const SizedBox(height: 6),
-            Text(tasks),
+            Text(tasks, style: const TextStyle(fontSize: 12, color: Colors.grey)),
           ],
         ),
       ),

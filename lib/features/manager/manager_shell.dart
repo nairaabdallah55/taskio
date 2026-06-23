@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-// 👇 تأكدي إن دول screens حقيقية عندك
-import 'package:taskio/features/dashboard/screens/dashboard_screen.dart';
+import 'package:taskio/features/manager/manager_main_screen.dart';
 import 'package:taskio/features/team/screens/team_screen.dart';
+import 'package:taskio/features/team/screens/team_reports_screen.dart';
 import 'package:taskio/features/tasks/screens/tasks_screen.dart';
 import 'package:taskio/features/projects/screens/projects_screen.dart';
 import 'package:taskio/features/chat/screens/chat_screen.dart';
@@ -19,8 +19,9 @@ class _ManagerShellState extends State<ManagerShell> {
   int currentIndex = 0;
 
   final List<Widget> pages = const [
-    DashboardScreen(),
+    ManagerMainScreen(),
     TeamScreen(),
+    TeamReportsScreen(),
     TasksScreen(),
     ProjectsScreen(),
     ChatScreen(),
@@ -52,6 +53,10 @@ class _ManagerShellState extends State<ManagerShell> {
           BottomNavigationBarItem(
             icon: Icon(Icons.groups),
             label: "Teams",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bar_chart),
+            label: "Reports",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.check_box),

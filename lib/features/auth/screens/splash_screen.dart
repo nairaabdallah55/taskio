@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:taskio/core/storage/app_storage.dart';
 import '../../employee/main/main_screen.dart';
+import '../../manager/manager_shell.dart';
+import '../../../core/api/api_service.dart';
 import 'role_selector_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -29,12 +31,38 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (token != null) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const MainScreen(isManager: false),
-        ),
-      );
+      try {
+        final profile = await ApiService.getMe(token);
+        final data = profile?["data"] as Map<String, dynamic>?;
+        final role = data?["user"]?["role"] ?? data?["role"] ?? "employee";
+        final isManager = role == "manager" || role == "org_admin";
+
+        if (!mounted) return;
+
+        if (isManager) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ManagerShell(),
+            ),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const MainScreen(isManager: false),
+            ),
+          );
+        }
+      } catch (e) {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const RoleSelectorScreen(),
+          ),
+        );
+      }
     } else {
       Navigator.pushReplacement(
         context,

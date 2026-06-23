@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:taskio/features/auth/providers/auth_provider.dart';
 import 'package:taskio/features/auth/screens/register_screen.dart';
 import '../../employee/main/main_screen.dart';
+import '../../manager/manager_shell.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String role;
@@ -39,17 +40,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (me != null) {
       final data = me["data"] as Map<String, dynamic>?;
-      final role = data?["role"] ?? "employee";
-      final isManager = role == "manager";
+      final role = data?["user"]?["role"] ?? data?["role"] ?? "employee";
+      final isManager = role == "manager" || role == "org_admin";
 
       if (!mounted) return;
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => MainScreen(isManager: isManager),
-        ),
-      );
+      if (isManager) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ManagerShell(),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MainScreen(isManager: false),
+          ),
+        );
+      }
     }
   }
 

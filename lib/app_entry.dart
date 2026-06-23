@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:taskio/core/providers/storage_provider.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/employee/main/main_screen.dart';
+import 'features/manager/manager_shell.dart';
+import 'core/api/api_service.dart';
 
 class AppEntry extends ConsumerStatefulWidget {
   const AppEntry({super.key});
@@ -36,13 +38,38 @@ class _AppEntryState extends ConsumerState<AppEntry> {
         ),
       );
     } else {
-      // 👇 لو فيه توكن → يدخل ع الاب مباشرة
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const MainScreen(isManager: false),
-        ),
-      );
+      try {
+        final profile = await ApiService.getMe(token);
+        final data = profile?["data"] as Map<String, dynamic>?;
+        final role = data?["user"]?["role"] ?? data?["role"] ?? "employee";
+        final isManager = role == "manager" || role == "org_admin";
+
+        if (!mounted) return;
+
+        if (isManager) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ManagerShell(),
+            ),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const MainScreen(isManager: false),
+            ),
+          );
+        }
+      } catch (e) {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const LoginScreen(role: "Employee"),
+          ),
+        );
+      }
     }
   }
 

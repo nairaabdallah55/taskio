@@ -1788,4 +1788,112 @@ class ApiService {
   static Future<Map<String, dynamic>?> getDashboard(String token) async {
     return _getJson("/v1/dashboard/employee", token);
   }
+
+  // ===============================
+  // MEETINGS
+  // ===============================
+  static Future<List<dynamic>?> getMeetings(String token) async {
+    return _getListJson("/v1/meetings", token);
+  }
+
+  static Future<Map<String, dynamic>?> getMeetingById(String token, String id) async {
+    return _getJson("/v1/meetings/$id", token);
+  }
+
+  static Future<Map<String, dynamic>?> createMeeting(String token, Map<String, dynamic> body) async {
+    return _postJson("/v1/meetings", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> updateMeeting(String token, String id, Map<String, dynamic> body) async {
+    return _patchJson("/v1/meetings/$id", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> deleteMeeting(String token, String id) async {
+    return _deleteJson("/v1/meetings/$id", token);
+  }
+
+  static Future<Map<String, dynamic>?> joinMeeting(String token, String id, {String? passcode}) async {
+    final body = passcode != null ? {"passcode": passcode} : null;
+    return _postJson("/v1/meetings/$id/join", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> leaveMeeting(String token, String id) async {
+    return _postJson("/v1/meetings/$id/leave", token);
+  }
+
+  static Future<Map<String, dynamic>?> endMeeting(String token, String id) async {
+    return _postJson("/v1/meetings/$id/end", token);
+  }
+
+  // ===============================
+  // NOTION PAGES
+  // ===============================
+  static Future<List<dynamic>?> getNotionPages(String token) async {
+    return _getListJson("/v1/notion/pages", token);
+  }
+
+  static Future<Map<String, dynamic>?> getNotionPageById(String token, String id) async {
+    return _getJson("/v1/notion/pages/$id", token);
+  }
+
+  static Future<Map<String, dynamic>?> createNotionPage(String token, Map<String, dynamic> body) async {
+    return _postJson("/v1/notion/pages", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> updateNotionPage(String token, String id, Map<String, dynamic> body) async {
+    return _patchJson("/v1/notion/pages/$id", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> deleteNotionPage(String token, String id) async {
+    return _deleteJson("/v1/notion/pages/$id", token);
+  }
+
+  static Future<Map<String, dynamic>?> saveNotionBlocks(String token, String id, List<dynamic> blocks) async {
+    return _putJson("/v1/notion/pages/$id/blocks", token, body: {"blocks": blocks});
+  }
+
+  static Future<List<dynamic>?> getNotionComments(String token, String id) async {
+    return _getListJson("/v1/notion/pages/$id/comments", token);
+  }
+
+  static Future<Map<String, dynamic>?> addNotionComment(String token, String id, Map<String, dynamic> body) async {
+    return _postJson("/v1/notion/pages/$id/comments", token, body: body);
+  }
+
+  // ===============================
+  // TEAMS
+  // ===============================
+  static Future<List<dynamic>?> getTeams(String token) async {
+    return _getListJson("/v1/teams", token);
+  }
+
+  static Future<Map<String, dynamic>?> createTeam(String token, Map<String, dynamic> body) async {
+    return _postJson("/v1/teams", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> updateTeam(String token, String id, Map<String, dynamic> body) async {
+    return _patchJson("/v1/teams/$id", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> deleteTeam(String token, String id) async {
+    return _deleteJson("/v1/teams/$id", token);
+  }
+
+  // ===============================
+  // USERS
+  // ===============================
+  static Future<List<dynamic>?> getUsers(String token) async {
+    return _getListJson("/v1/users", token);
+  }
+
+  static Future<Map<String, dynamic>?> getUserById(String token, String id) async {
+    return _getJson("/v1/users/$id", token);
+  }
+
+  // ===============================
+  // REPORTS / MANAGER DASHBOARD
+  // ===============================
+  static Future<Map<String, dynamic>?> getManagerDashboard(String token) async {
+    return _getJson("/v1/reports/manager-dashboard", token);
+  }
 }
