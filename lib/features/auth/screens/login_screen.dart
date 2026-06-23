@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:taskio/features/auth/providers/auth_provider.dart';
 import 'package:taskio/features/auth/screens/register_screen.dart';
 import '../../employee/main/main_screen.dart';
-import '../../manager/manager_shell.dart';
+import '../../manager/screens/manager_shell.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String role;

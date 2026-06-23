@@ -1896,4 +1896,174 @@ class ApiService {
   static Future<Map<String, dynamic>?> getManagerDashboard(String token) async {
     return _getJson("/v1/reports/manager-dashboard", token);
   }
+
+  // ===============================
+  // APP CLASSIFICATIONS
+  // ===============================
+  static Future<Map<String, dynamic>?> getAppClassifications(String token) async {
+    return _getJson("/v1/app-classifications", token);
+  }
+
+  static Future<Map<String, dynamic>?> createAppClassification(
+      String token, Map<String, dynamic> body) async {
+    return _postJson("/v1/app-classifications", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> bulkCreateAppClassifications(
+      String token, List<Map<String, dynamic>> rules) async {
+    return _postJson("/v1/app-classifications/bulk", token, body: {"rules": rules});
+  }
+
+  static Future<Map<String, dynamic>?> updateAppClassification(
+      String token, String id, Map<String, dynamic> body) async {
+    return _putJson("/v1/app-classifications/$id", token, body: body);
+  }
+
+  static Future<Map<String, dynamic>?> deleteAppClassification(
+      String token, String id) async {
+    return _deleteJson("/v1/app-classifications/$id", token);
+  }
+
+  // ===============================
+  // MANAGER & ADDITIONAL ACTIVITY
+  // ===============================
+  static Future<Map<String, dynamic>?> getManagerActivity(
+      String token, {
+        int? page,
+        int? limit,
+      }) async {
+    return _getJson(
+      "/v1/activity",
+      token,
+      queryParameters: _cleanQuery({
+        "page": page,
+        "limit": limit,
+      }),
+    );
+  }
+
+  static Future<Map<String, dynamic>?> getUserTodayActivity(
+      String token,
+      String userId, {
+        String timezone = "Africa/Cairo",
+      }) async {
+    return _getJson(
+      "/v1/activity/$userId/today",
+      token,
+      queryParameters: {"timezone": timezone},
+    );
+  }
+
+  static Future<Map<String, dynamic>?> getUserAppsActivity(
+      String token,
+      String userId, {
+        String timezone = "Africa/Cairo",
+        String? startDate,
+        String? endDate,
+      }) async {
+    return _getJson(
+      "/v1/activity/$userId/apps",
+      token,
+      queryParameters: _cleanQuery({
+        "timezone": timezone,
+        "startDate": startDate,
+        "endDate": endDate,
+      }),
+    );
+  }
+
+  // ===============================
+  // SCREENSHOTS
+  // ===============================
+  static Future<Map<String, dynamic>?> uploadScreenshot(
+      String token, {
+        required List<int> fileBytes,
+        required String filename,
+        required String capturedAt,
+        required String windowTitle,
+        required String checksum,
+      }) async {
+    try {
+      final uri = Uri.parse("$baseUrl/v1/screenshots/upload");
+      final request = http.MultipartRequest("POST", uri)
+        ..headers.addAll({
+          "Authorization": "Bearer $token",
+          "accept": "application/json",
+        })
+        ..fields["capturedAt"] = capturedAt
+        ..fields["windowTitle"] = windowTitle
+        ..fields["checksum"] = checksum
+        ..files.add(
+          http.MultipartFile.fromBytes(
+            "screenshot",
+            fileBytes,
+            filename: filename,
+          ),
+        );
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      print("POST /v1/screenshots/upload STATUS: ${response.statusCode}");
+      print("POST /v1/screenshots/upload BODY: ${response.body}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+    } catch (e) {
+      print("POST /v1/screenshots/upload ERROR: $e");
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> listScreenshots(
+      String token, {
+        int? page,
+        int? limit,
+      }) async {
+    return _getJson(
+      "/v1/screenshots",
+      token,
+      queryParameters: _cleanQuery({
+        "page": page,
+        "limit": limit,
+      }),
+    );
+  }
+
+  static Future<Map<String, dynamic>?> serveScreenshotUrl(
+      String token,
+      String path,
+    ) async {
+    return _getJson(
+      "/v1/screenshots/serve",
+      token,
+      queryParameters: {"path": path},
+    );
+  }
+
+  static Future<Map<String, dynamic>?> reconcileScreenshots(String token) async {
+    return _postJson("/v1/screenshots/reconcile-minio", token);
+  }
+
+  static Future<Map<String, dynamic>?> getScreenshotThumbnail(
+      String token,
+      String id,
+    ) async {
+    return _getJson("/v1/screenshots/$id/thumbnail", token);
+  }
+
+  static Future<Map<String, dynamic>?> getScreenshotMetadata(
+      String token,
+      String id,
+    ) async {
+    return _getJson("/v1/screenshots/$id", token);
+  }
+
+  static Future<Map<String, dynamic>?> deleteScreenshot(
+      String token,
+      String id,
+    ) async {
+    return _deleteJson("/v1/screenshots/$id", token);
+  }
 }

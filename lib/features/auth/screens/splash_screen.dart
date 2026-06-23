@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:taskio/core/storage/app_storage.dart';
 import '../../employee/main/main_screen.dart';
-import '../../manager/manager_shell.dart';
+import '../../manager/screens/manager_shell.dart';
 import '../../../core/api/api_service.dart';
 import 'role_selector_screen.dart';
 

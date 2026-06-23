@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:taskio/core/providers/storage_provider.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/employee/main/main_screen.dart';
-import 'features/manager/manager_shell.dart';
+import 'features/manager/screens/manager_shell.dart';
 import 'core/api/api_service.dart';
 
 class AppEntry extends ConsumerStatefulWidget {
