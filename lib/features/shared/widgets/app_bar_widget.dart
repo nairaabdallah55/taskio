@@ -44,13 +44,18 @@ class _AppBarWidgetState extends ConsumerState<AppBarWidget> {
     }
 
     _overlayEntry = OverlayEntry(
-      builder: (context) => GestureDetector(
-        onTap: () {
-          _overlayEntry?.remove();
-          _overlayEntry = null;
-        },
+      builder: (context) => SizedBox.expand(
         child: Stack(
           children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  _overlayEntry?.remove();
+                  _overlayEntry = null;
+                },
+              ),
+            ),
             Positioned(
               top: kToolbarHeight + 10,
               right: 10,

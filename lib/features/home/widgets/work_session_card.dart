@@ -16,52 +16,70 @@ class WorkSessionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    Color bgColor;
+    Color themeAccentColor;
+    String statusText;
 
     if (!isCheckedIn) {
-      bgColor = isDark ? const Color(0xFF1C1C1C) : Colors.grey.shade200;
+      themeAccentColor = Colors.grey;
+      statusText = "Not Checked In";
     } else if (onBreak) {
-      bgColor = isDark
-          ? Colors.orange.withOpacity(0.2)
-          : Colors.orange;
+      themeAccentColor = const Color(0xFFF59E0B);
+      statusText = "On Break";
     } else {
-      bgColor = isDark
-          ? Colors.green.withOpacity(0.2)
-          : Colors.green;
+      themeAccentColor = const Color(0xFF10B981);
+      statusText = "Active Session";
     }
-
-    final textColor = isDark ? Colors.white : Colors.black;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: bgColor,
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            isCheckedIn
-                ? (onBreak ? "On Break" : "Active Session")
-                : "Not Checked In",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                statusText,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white70 : Colors.grey[800],
+                ),
+              ),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: themeAccentColor,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: themeAccentColor.withOpacity(0.4),
+                      blurRadius: 6,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-
-          const SizedBox(height: 12),
-
-          // ⏱ TIMER FIX (IMPORTANT PART)
+          const SizedBox(height: 8),
           Text(
-            "Timer: $time",
+            time,
             style: TextStyle(
-              fontSize: 26,
+              fontSize: 32,
               fontWeight: FontWeight.bold,
-              color: textColor,
+              color: isDark ? Colors.white : const Color(0xFF1E293B),
+              letterSpacing: 1.0,
             ),
           ),
         ],

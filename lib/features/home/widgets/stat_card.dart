@@ -20,41 +20,46 @@ class StatCard extends StatelessWidget {
 
     return Container(
       width: 80,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor, // ✅ مهم للدارك
-        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // 🔥 ICON
-          Icon(
-            icon,
-            color: isDark ? color : color,
-            size: 22,
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 20,
+            ),
           ),
-
           const SizedBox(height: 8),
-
-          // 🔢 VALUE
           Text(
             value,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: isDark ? Colors.white : Colors.black,
+              fontSize: 14,
+              color: isDark ? Colors.white : const Color(0xFF1E293B),
             ),
           ),
-
-          const SizedBox(height: 4),
-
-          // 📝 TITLE
+          const SizedBox(height: 2),
           Text(
             title,
             style: TextStyle(
-              fontSize: 12,
-              color: isDark ? Colors.white70 : Colors.grey,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.grey[600],
             ),
           ),
         ],

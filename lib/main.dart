@@ -29,12 +29,13 @@ class MyApp extends ConsumerWidget {
           theme: ThemeData(
             brightness: Brightness.light,
             primaryColor: const Color(0xFF4F46E5),
-            scaffoldBackgroundColor: Colors.white,
+            scaffoldBackgroundColor: const Color(0xFFF8FAFC),
             cardColor: Colors.white,
             appBarTheme: const AppBarTheme(
-              backgroundColor: Colors.white,
+              backgroundColor: Color(0xFFF8FAFC),
               elevation: 0,
               iconTheme: IconThemeData(color: Colors.black),
+              titleTextStyle: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             iconTheme: const IconThemeData(color: Colors.black),
             textTheme: const TextTheme(
@@ -44,13 +45,14 @@ class MyApp extends ConsumerWidget {
 
           darkTheme: ThemeData(
             brightness: Brightness.dark,
-            primaryColor: const Color(0xFF4F46E5),
-            scaffoldBackgroundColor: const Color(0xFF121212),
-            cardColor: const Color(0xFF1E1E1E),
+            primaryColor: const Color(0xFF6366F1),
+            scaffoldBackgroundColor: const Color(0xFF0F172A),
+            cardColor: const Color(0xFF1E293B),
             appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF121212),
+              backgroundColor: Color(0xFF0F172A),
               elevation: 0,
               iconTheme: IconThemeData(color: Colors.white),
+              titleTextStyle: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             iconTheme: const IconThemeData(color: Colors.white),
             textTheme: const TextTheme(

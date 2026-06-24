@@ -9,18 +9,15 @@ class TeamReportsScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BoxDecoration(
-      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      color: isDark ? const Color(0xFF1E293B) : Colors.white,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
-        color: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.grey.shade300,
+        color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+        width: 1,
       ),
-      boxShadow: isDark
-          ? []
-          : [
+      boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.05),
+          color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
           blurRadius: 10,
           offset: const Offset(0, 4),
         ),
@@ -31,10 +28,15 @@ class TeamReportsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(managerDashboardNotifierProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: const Text("Team Reports"),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           IconButton(
             onPressed: () => ref.read(managerDashboardNotifierProvider.notifier).refresh(),
@@ -71,30 +73,35 @@ class TeamReportsScreen extends ConsumerWidget {
             departmentsMap.putIfAbsent(dept, () => []).add(member);
           }
 
+          // Split leaderboard into Podium and Rest
+          final podiumMembers = leaderboard.take(3).toList();
+          final remainingMembers = leaderboard.skip(3).toList();
+
           return RefreshIndicator(
             onRefresh: () => ref.read(managerDashboardNotifierProvider.notifier).refresh(),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // =========================
-                  // TOP STATS
+                  // TOP STATS GRID
                   // =========================
                   Row(
                     children: [
                       _ReportStat(
                         title: "Team Performance",
                         value: teamPerformance,
-                        icon: Icons.trending_up,
-                        color: Colors.blue,
+                        icon: Icons.trending_up_rounded,
+                        color: const Color(0xFF10B981),
                         decoration: cardDecoration(context),
                       ),
                       _ReportStat(
                         title: "Active Users",
                         value: activeEmployees,
-                        icon: Icons.access_time,
-                        color: Colors.greenAccent,
+                        icon: Icons.people_alt_rounded,
+                        color: const Color(0xFF3B82F6),
                         decoration: cardDecoration(context),
                       ),
                     ],
@@ -105,72 +112,112 @@ class TeamReportsScreen extends ConsumerWidget {
                       _ReportStat(
                         title: "Tasks Completed",
                         value: tasksDone,
-                        icon: Icons.check_circle,
-                        color: Colors.green,
+                        icon: Icons.check_circle_outline_rounded,
+                        color: const Color(0xFFF59E0B),
                         decoration: cardDecoration(context),
                       ),
                       _ReportStat(
                         title: "Active Alerts",
                         value: alerts,
-                        icon: Icons.warning,
-                        color: Colors.orange,
+                        icon: Icons.warning_amber_rounded,
+                        color: const Color(0xFFEF4444),
                         decoration: cardDecoration(context),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
+                  
                   // =========================
-                  // LEADERBOARD
+                  // PRODUCTIVITY LEADERBOARD
                   // =========================
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(20),
                     decoration: cardDecoration(context),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "PRODUCTIVITY LEADERBOARD",
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF59E0B).withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFF59E0B), size: 20),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              "PRODUCTIVITY LEADERBOARD",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                letterSpacing: 0.8,
+                                color: isDark ? Colors.white : const Color(0xFF1E293B),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 24),
                         if (leaderboard.isEmpty)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 20.0),
-                            child: Center(child: Text("No data available")),
+                            child: Center(child: Text("No productivity data available")),
                           )
-                        else
-                          ...leaderboard.take(6).map((member) {
-                            final firstName = member["firstName"] ?? "";
-                            final lastName = member["lastName"] ?? "";
-                            final fullName = "$firstName $lastName".trim();
-                            final name = fullName.isNotEmpty ? fullName : (member["email"] ?? "Employee");
-                            final score = "${member["productivityScore"] ?? 0}%";
-                            final status = member["status"] ?? "Offline";
-                            
-                            return _LeaderTile(name, score, status);
-                          }),
+                        else ...[
+                          // Render Visual Podium
+                          _PodiumView(podiumMembers: podiumMembers, isDark: isDark),
+                          const SizedBox(height: 24),
+                          const Divider(height: 1),
+                          const SizedBox(height: 16),
+                          // List of remaining members
+                          if (remainingMembers.isEmpty)
+                            const Center(
+                              child: Text(
+                                "No other members to list",
+                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                              ),
+                            )
+                          else
+                            ...remainingMembers.asMap().entries.map((entry) {
+                              final idx = entry.key;
+                              final member = entry.value;
+                              final firstName = member["firstName"] ?? "";
+                              final lastName = member["lastName"] ?? "";
+                              final name = "$firstName $lastName".trim();
+                              final score = "${member["productivityScore"] ?? 0}%";
+                              final status = member["status"] ?? "Offline";
+
+                              return _LeaderTile(
+                                name: name.isNotEmpty ? name : (member["email"] ?? "Employee"),
+                                score: score,
+                                status: status,
+                                rank: idx + 4, // since podium took top 3
+                              );
+                            }),
+                        ],
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
+                  
                   // =========================
-                  // DEPARTMENTS TITLE
+                  // BY DEPARTMENT
                   // =========================
-                  const Align(
-                    alignment: Alignment.centerLeft,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
                     child: Text(
                       "BY DEPARTMENT",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: 13,
+                        letterSpacing: 0.8,
+                        color: isDark ? Colors.white : const Color(0xFF1E293B),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  // =========================
-                  // DEPARTMENTS LIST
-                  // =========================
+                  const SizedBox(height: 12),
                   if (departmentsMap.isEmpty)
                     const Center(child: Text("No department data"))
                   else
@@ -226,10 +273,6 @@ class TeamReportsScreen extends ConsumerWidget {
   }
 }
 
-//////////////////////////////////////////////////////
-/// REPORT STAT
-//////////////////////////////////////////////////////
-
 class _ReportStat extends StatelessWidget {
   final String title;
   final String value;
@@ -247,27 +290,47 @@ class _ReportStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.all(4),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.all(6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         decoration: decoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 6),
-                Expanded(child: Text(title, overflow: TextOverflow.ellipsis)),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 16, color: color),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white60 : Colors.grey[600],
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 18,
+              style: TextStyle(
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : const Color(0xFF1E293B),
               ),
             ),
           ],
@@ -277,60 +340,224 @@ class _ReportStat extends StatelessWidget {
   }
 }
 
-//////////////////////////////////////////////////////
-/// LEADER TILE
-//////////////////////////////////////////////////////
+class _PodiumView extends StatelessWidget {
+  final List<dynamic> podiumMembers;
+  final bool isDark;
 
-class _LeaderTile extends StatelessWidget {
-  final String name;
-  final String score;
-  final String status;
+  const _PodiumView({required this.podiumMembers, required this.isDark});
 
-  const _LeaderTile(this.name, this.score, this.status);
+  Widget _buildPodiumAvatar(String name, String score, String rankText, Color themeColor, double height) {
+    final initials = name.isEmpty
+        ? "?"
+        : name.split(RegExp(r"\s+")).map((e) => e.isNotEmpty ? e[0] : "").take(2).join().toUpperCase();
 
-  Color getColor() {
-    final num = int.tryParse(score.replaceAll("%", "")) ?? 0;
-    if (num >= 90) return Colors.green;
-    if (num >= 70) return Colors.blue;
-    return Colors.orange;
-  }
-
-  double getWidth() {
-    final num = int.tryParse(score.replaceAll("%", "")) ?? 0;
-    return num / 100.0;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            CircleAvatar(
+              radius: height * 0.35,
+              backgroundColor: themeColor.withOpacity(0.2),
+              child: CircleAvatar(
+                radius: height * 0.35 - 3,
+                backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                child: Text(
+                  initials,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white70 : const Color(0xFF475569),
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: themeColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                rankText,
+                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          name.split(" ").first,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          score,
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: themeColor),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: 70,
+          height: height,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [themeColor.withOpacity(0.8), themeColor.withOpacity(0.3)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(12),
+              topRight: Radius.circular(12),
+            ),
+          ),
+          child: Center(
+            child: Text(
+              rankText[0],
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    if (podiumMembers.isEmpty) return const SizedBox();
+
+    final first = podiumMembers[0];
+    final firstName = "${first["firstName"] ?? ""} ${first["lastName"] ?? ""}".trim();
+    final firstScore = "${first["productivityScore"] ?? 0}%";
+
+    final second = podiumMembers.length > 1 ? podiumMembers[1] : null;
+    final secondName = second != null ? "${second["firstName"] ?? ""} ${second["lastName"] ?? ""}".trim() : "";
+    final secondScore = second != null ? "${second["productivityScore"] ?? 0}%" : "";
+
+    final third = podiumMembers.length > 2 ? podiumMembers[2] : null;
+    final thirdName = third != null ? "${third["firstName"] ?? ""} ${third["lastName"] ?? ""}".trim() : "";
+    final thirdScore = third != null ? "${third["productivityScore"] ?? 0}%" : "";
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(name)),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(score, style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(status, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        LinearProgressIndicator(
-          value: getWidth(),
-          color: getColor(),
-          backgroundColor: Colors.grey.shade300,
-        ),
-        const SizedBox(height: 10),
+        if (second != null)
+          _buildPodiumAvatar(secondName, secondScore, "2nd", const Color(0xFF94A3B8), 65),
+        _buildPodiumAvatar(firstName, firstScore, "1st", const Color(0xFFF59E0B), 90),
+        if (third != null)
+          _buildPodiumAvatar(thirdName, thirdScore, "3rd", const Color(0xFFB45309), 50),
       ],
     );
   }
 }
 
-//////////////////////////////////////////////////////
-/// DEPARTMENT CARD
-//////////////////////////////////////////////////////
+class _LeaderTile extends StatelessWidget {
+  final String name;
+  final String score;
+  final String status;
+  final int rank;
+
+  const _LeaderTile({
+    required this.name,
+    required this.score,
+    required this.status,
+    required this.rank,
+  });
+
+  Color getColor() {
+    final numVal = int.tryParse(score.replaceAll("%", "")) ?? 0;
+    if (numVal >= 90) return Colors.green;
+    if (numVal >= 70) return Colors.blue;
+    return Colors.orange;
+  }
+
+  double getWidth() {
+    final numVal = int.tryParse(score.replaceAll("%", "")) ?? 0;
+    return numVal / 100.0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final progressColor = getColor();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6.0),
+          child: Row(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  "$rank",
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white60 : const Color(0xFF475569),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    score,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: progressColor,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    status,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isDark ? Colors.white38 : Colors.grey[550],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: getWidth(),
+            color: progressColor,
+            minHeight: 5,
+            backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
+}
 
 class _DepartmentCard extends StatelessWidget {
   final String name;
@@ -351,22 +578,19 @@ class _DepartmentCard extends StatelessWidget {
 
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.all(4),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark
-                ? Colors.white.withOpacity(0.05)
-                : Colors.grey.shade300,
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+            width: 1,
           ),
-          boxShadow: isDark
-              ? []
-              : [
+          boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
+              color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+              blurRadius: 8,
               offset: const Offset(0, 4),
             ),
           ],
@@ -374,21 +598,48 @@ class _DepartmentCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, style: const TextStyle(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 6),
+            Text(
+              name, 
+              style: TextStyle(
+                fontWeight: FontWeight.bold, 
+                fontSize: 14,
+                color: isDark ? Colors.white : const Color(0xFF1E293B),
+              ), 
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.group, size: 16),
+                Icon(Icons.group, size: 14, color: isDark ? Colors.white38 : Colors.grey[400]),
                 const SizedBox(width: 4),
-                Text(people),
-                const SizedBox(width: 10),
-                const Icon(Icons.show_chart, size: 16),
+                Text(
+                  people,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.white70 : const Color(0xFF475569),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(Icons.show_chart, size: 14, color: isDark ? Colors.white38 : Colors.grey[400]),
                 const SizedBox(width: 4),
-                Text(score),
+                Text(
+                  score,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF6366F1),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(tasks, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            const SizedBox(height: 8),
+            Text(
+              tasks, 
+              style: TextStyle(
+                fontSize: 11, 
+                color: isDark ? Colors.white38 : Colors.grey[500],
+              ),
+            ),
           ],
         ),
       ),

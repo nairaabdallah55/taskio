@@ -20,9 +20,9 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       case "active":
         return Colors.green;
       case "on break":
-        return Colors.blue;
-      case "idle":
         return Colors.orange;
+      case "idle":
+        return Colors.red;
       default:
         return Colors.grey;
     }
@@ -40,9 +40,8 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
     final dashboardAsync = ref.watch(managerDashboardNotifierProvider);
 
     return Scaffold(
-      appBar: AppBarWidget(
-        notifications: const [],
-      ),
+      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+      appBar: const AppBarWidget(),
       body: dashboardAsync.when(
         data: (data) {
           if (data == null) {
@@ -120,44 +119,75 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
           return RefreshIndicator(
             onRefresh: () => ref.read(managerDashboardNotifierProvider.notifier).refresh(),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "Team Directory",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // SEARCH
+                const SizedBox(height: 16),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: TextField(
-                    controller: searchController,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: "Search team member...",
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    "Team Directory",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // SEARCH BAR
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: searchController,
+                      onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: isDark ? Colors.white : const Color(0xFF1E293B)),
+                      decoration: InputDecoration(
+                        hintText: "Search team member...",
+                        hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey[400], fontSize: 14),
+                        prefixIcon: Icon(Icons.search, color: isDark ? Colors.white60 : Colors.grey[500]),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                            width: 1,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                            width: 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6366F1),
+                            width: 1.5,
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                // FILTERS
+                const SizedBox(height: 14),
+                // FILTERS HORIZONTAL SCROLL
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
                       _buildFilter("All", statusCount, isDark),
@@ -168,12 +198,12 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 14),
                 Expanded(
                   child: filteredList.isEmpty
                       ? const Center(child: Text("No team members found"))
                       : ListView.builder(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: filteredList.length,
                           itemBuilder: (context, idx) {
                             final u = filteredList[idx];
@@ -210,27 +240,46 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected 
-              ? const Color(0xFF4F46E5).withOpacity(0.1)
-              : (isDark ? const Color(0xFF1E1E1E) : Colors.white),
+              ? const Color(0xFF6366F1).withOpacity(0.08)
+              : (isDark ? const Color(0xFF1E293B) : Colors.white),
           border: Border.all(
-            color: isSelected ? const Color(0xFF4F46E5) : Colors.grey.shade300,
+            color: isSelected ? const Color(0xFF6366F1) : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+            width: isSelected ? 1.5 : 1,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [
             Icon(
               Icons.circle,
-              size: 10,
-              color: title == "All" ? Colors.blue : getStatusColor(title),
+              size: 8,
+              color: title == "All" ? const Color(0xFF6366F1) : getStatusColor(title),
             ),
-            const SizedBox(width: 6),
-            Text(title),
-            const SizedBox(width: 6),
-            Text("(${statusCount[title] ?? 0})"),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected 
+                    ? const Color(0xFF6366F1) 
+                    : (isDark ? Colors.white70 : const Color(0xFF475569)),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              "(${statusCount[title] ?? 0})",
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected 
+                    ? const Color(0xFF6366F1).withOpacity(0.8) 
+                    : (isDark ? Colors.white38 : Colors.grey[500]),
+              ),
+            ),
           ],
         ),
       ),

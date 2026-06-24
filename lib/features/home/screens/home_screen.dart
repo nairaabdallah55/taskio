@@ -403,10 +403,10 @@ class _HomeScreenState extends State<HomeScreen> {
       summary["tasksDoneToday"] ?? dashboardData?["data"]?["tasksDoneToday"],
     );
     final attendanceStatus =
-        summary["attendanceStatus"] ??
+        (summary["attendanceStatus"] ??
             summary["attendanceStatusToday"] ??
             dashboardData?["data"]?["attendanceStatusToday"] ??
-            "unknown";
+            "unknown").toString();
 
     final visibleTasks =
     todayTasks.length > 5 ? todayTasks.sublist(0, 5) : todayTasks;
@@ -416,6 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
     activityItems.length > 5 ? activityItems.sublist(0, 5) : activityItems;
 
     return Scaffold(
+      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBarWidget(
         notifications: notifications,
         unreadCount: unreadNotificationCount,
@@ -423,27 +424,44 @@ class _HomeScreenState extends State<HomeScreen> {
         onDismissNotification: dismissNotification,
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               OfflineBanner(isOffline: isOffline),
 
-              if (unreadNotificationCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    "Unread notifications: $unreadNotificationCount",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.white70 : Colors.grey,
-                    ),
+              // Welcome Back Section
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Welcome Back 👋",
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF1E293B),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "Here's your productivity overview for today",
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark ? Colors.white70 : Colors.grey[600],
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: 24),
 
-              const SizedBox(height: 16),
-
+              // Active Tracker Card
               WorkSessionCard(
                 isCheckedIn: isCheckedIn,
                 onBreak: onBreak,
@@ -452,185 +470,265 @@ class _HomeScreenState extends State<HomeScreen> {
                     "${(duration.inMinutes % 60).toString().padLeft(2, '0')}:"
                     "${(duration.inSeconds % 60).toString().padLeft(2, '0')}",
               ),
+              const SizedBox(height: 16),
 
-              const SizedBox(height: 20),
-
+              // Action Buttons
               if (!isCheckedIn)
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
+                  height: 48,
+                  child: ElevatedButton.icon(
                     onPressed: checkIn,
-                    child: const Text("Check In"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6366F1),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(Icons.login_rounded, size: 18),
+                    label: const Text(
+                      "Check In Now",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 )
               else
                 Row(
                   children: [
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: toggleBreak,
-                        child: Text(onBreak ? "End Break" : "Start Break"),
+                      child: SizedBox(
+                        height: 46,
+                        child: OutlinedButton.icon(
+                          onPressed: toggleBreak,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: onBreak ? const Color(0xFFF59E0B) : const Color(0xFF6366F1),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            foregroundColor: onBreak ? const Color(0xFFF59E0B) : const Color(0xFF6366F1),
+                          ),
+                          icon: Icon(onBreak ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 18),
+                          label: Text(
+                            onBreak ? "Resume Work" : "Take Break",
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: checkOut,
-                        child: const Text("Check Out"),
+                      child: SizedBox(
+                        height: 46,
+                        child: ElevatedButton.icon(
+                          onPressed: checkOut,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFEF4444),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.logout_rounded, size: 18),
+                          label: const Text(
+                            "Check Out",
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 32),
 
-              Text(
-                "TODAY'S SUMMARY",
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : Colors.grey,
-                ),
+              // Today's summary label
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "TODAY'S SUMMARY",
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.0,
+                      color: isDark ? Colors.white70 : Colors.grey[600],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      "Status: ${attendanceStatus.toUpperCase()}",
+                      style: const TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF6366F1),
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
 
-              const SizedBox(height: 10),
-
+              // KPI Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   StatCard(
                     title: "Active",
                     value: formatSeconds(activeSeconds),
-                    icon: Icons.flash_on,
-                    color: Colors.green,
+                    icon: Icons.flash_on_outlined,
+                    color: const Color(0xFF10B981),
                   ),
                   StatCard(
                     title: "Idle",
                     value: formatSeconds(idleSeconds),
-                    icon: Icons.pause_circle,
-                    color: Colors.amber,
+                    icon: Icons.pause_circle_outline,
+                    color: const Color(0xFFF59E0B),
                   ),
                   StatCard(
                     title: "Tasks",
                     value: tasksDone.toString(),
-                    icon: Icons.check_circle,
-                    color: Colors.blue,
+                    icon: Icons.check_circle_outline,
+                    color: const Color(0xFF3B82F6),
                   ),
                   StatCard(
                     title: "Score",
                     value: "$productivity%",
-                    icon: Icons.trending_up,
-                    color: Colors.green,
+                    icon: Icons.trending_up_outlined,
+                    color: const Color(0xFF8B5CF6),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 32),
 
-              Text(
-                "Attendance: $attendanceStatus",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.white70 : Colors.grey,
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
+              // My tasks today section
               Text(
                 "MY TASKS TODAY",
                 style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : Colors.grey,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.0,
+                  color: isDark ? Colors.white70 : Colors.grey[600],
                 ),
               ),
-
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
 
               SizedBox(
-                height: 140,
+                height: 120,
                 child: visibleTasks.isEmpty
-                    ? const Center(
-                  child: Text("No tasks found"),
-                )
+                    ? Container(
+                        width: double.infinity,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                          ),
+                        ),
+                        child: Text(
+                          "No tasks assigned for today",
+                          style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                        ),
+                      )
                     : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: visibleTasks.length,
-                  itemBuilder: (context, index) {
-                    final task =
-                    visibleTasks[index] as Map<String, dynamic>;
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: visibleTasks.length,
+                        itemBuilder: (context, index) {
+                          final task =
+                          visibleTasks[index] as Map<String, dynamic>;
 
-                    return Container(
-                      width: 260,
-                      margin: const EdgeInsets.only(right: 10),
-                      child: TaskCard(
-                        title: (task["title"] ?? "No Title").toString(),
-                        status: (task["status"] ?? "").toString(),
-                        priority: (task["priority"] ?? "").toString(),
+                          return Container(
+                            width: 250,
+                            margin: const EdgeInsets.only(right: 12),
+                            child: TaskCard(
+                              title: (task["title"] ?? "No Title").toString(),
+                              status: (task["status"] ?? "").toString(),
+                              priority: (task["priority"] ?? "").toString(),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 32),
 
+              // Recent Activity Section
               Text(
                 "RECENT ACTIVITY",
                 style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : Colors.grey,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.0,
+                  color: isDark ? Colors.white70 : Colors.grey[600],
                 ),
               ),
+              const SizedBox(height: 12),
 
-              const SizedBox(height: 10),
-
-              visibleActivity.isEmpty
-                  ? const Column(
-                children: [
-                  ActivityTile(
-                    title: "No activity yet",
-                    time: "just now",
+              if (visibleActivity.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
                   ),
-                ],
-              )
-                  : ListView.builder(
-                itemCount: visibleActivity.length,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  final item = visibleActivity[index];
-                  final appName = (item["appName"] ?? "").toString();
-                  final windowTitle =
-                  (item["windowTitle"] ?? "").toString();
-                  final activityType =
-                  (item["activityType"] ?? "").toString();
-                  final category = (item["appCategory"] ?? "").toString();
+                  child: Text(
+                    "No system activities logged yet today",
+                    style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                  ),
+                )
+              else
+                ListView.builder(
+                  itemCount: visibleActivity.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    final item = visibleActivity[index];
+                    final appName = (item["appName"] ?? "").toString();
+                    final windowTitle =
+                    (item["windowTitle"] ?? "").toString();
+                    final activityType =
+                    (item["activityType"] ?? "").toString();
+                    final category = (item["appCategory"] ?? "").toString();
 
-                  final title = windowTitle.isNotEmpty
-                      ? windowTitle
-                      : (appName.isNotEmpty ? appName : activityType);
+                    final title = windowTitle.isNotEmpty
+                        ? windowTitle
+                        : (appName.isNotEmpty ? appName : activityType);
 
-                  final subtitleParts = <String>[];
-                  if (appName.isNotEmpty) subtitleParts.add(appName);
-                  if (category.isNotEmpty) subtitleParts.add(category);
-                  if (activityType.isNotEmpty) {
-                    subtitleParts.add(activityType);
-                  }
+                    final subtitleParts = <String>[];
+                    if (appName.isNotEmpty) subtitleParts.add(appName);
+                    if (category.isNotEmpty) subtitleParts.add(category);
+                    if (activityType.isNotEmpty) {
+                      subtitleParts.add(activityType);
+                    }
 
-                  final subtitle = subtitleParts.join(" • ");
-                  final timeLabel = _relativeTime(item["startedAt"]);
+                    final subtitle = subtitleParts.join(" • ");
+                    final timeLabel = _relativeTime(item["startedAt"]);
 
-                  return ActivityTile(
-                    title: subtitle.isEmpty ? title : "$title • $subtitle",
-                    time: timeLabel,
-                  );
-                },
-              ),
+                    return ActivityTile(
+                      title: subtitle.isEmpty ? title : "$title • $subtitle",
+                      time: timeLabel,
+                    );
+                  },
+                ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
             ],
           ),
         ),

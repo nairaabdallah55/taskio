@@ -42,150 +42,187 @@ class NotificationsDropdown extends StatelessWidget {
     final newCount = unreadCount > 0
         ? unreadCount
         : notifications.where((e) => e.isNew).length;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.black.withOpacity(0.25),
+    return Container(
+      width: 320,
+      constraints: const BoxConstraints(
+        maxHeight: 420,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 70),
-          Container(
-            width: 320,
-            constraints: const BoxConstraints(
-              maxHeight: 400,
-            ),
-            margin: const EdgeInsets.only(right: 12, left: 12),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  blurRadius: 10,
-                  color: Colors.black26,
-                )
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Notifications",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    "Notifications",
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    ),
+                  ),
+                  if (newCount > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        if (newCount > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              "$newCount new",
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        if (notifications.isNotEmpty &&
-                            onMarkAllRead != null)
-                          TextButton(
-                            onPressed: onMarkAllRead,
-                            child: const Text("Mark all read"),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (notifications.isEmpty)
-                  Expanded(
-                    child: Center(
                       child: Text(
-                        unreadCount == 0
-                            ? "No unread notifications"
-                            : "You have $unreadCount unread notification(s).",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white70
-                              : Colors.grey,
+                        "$newCount new",
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  )
-                else
-                  Flexible(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: notifications.length,
-                      itemBuilder: (context, index) {
-                        final n = notifications[index];
+                  ],
+                ],
+              ),
+              if (notifications.isNotEmpty && onMarkAllRead != null)
+                TextButton(
+                  onPressed: () {
+                    onMarkAllRead!();
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF6366F1),
+                    textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text("Clear all"),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          if (notifications.isEmpty)
+            SizedBox(
+              height: 120,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.notifications_none_outlined, size: 28, color: Colors.grey[400]),
+                    const SizedBox(height: 8),
+                    Text(
+                      "No unread notifications",
+                      style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: notifications.length,
+                itemBuilder: (context, index) {
+                  final n = notifications[index];
 
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(12),
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: n.isNew
+                          ? const Color(0xFF6366F1).withOpacity(0.06)
+                          : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC)),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: n.isNew
+                            ? const Color(0xFF6366F1).withOpacity(0.15)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: n.isNew
-                                ? Colors.amber.withOpacity(0.2)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
+                                ? const Color(0xFF6366F1).withOpacity(0.1)
+                                : Colors.grey.withOpacity(0.1),
+                            shape: BoxShape.circle,
                           ),
-                          child: Row(
+                          child: Icon(
+                            Icons.notifications_outlined,
+                            size: 14,
+                            color: n.isNew ? const Color(0xFF6366F1) : Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.notifications, size: 20),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      n.title,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    if (n.body.isNotEmpty) Text(n.body),
-                                  ],
+                              Text(
+                                n.title,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: isDark ? Colors.white : const Color(0xFF1E293B),
                                 ),
                               ),
-                              if (n.isNew)
-                                const Icon(
-                                  Icons.circle,
-                                  size: 8,
-                                  color: Colors.red,
-                                ),
-                              if (onDismissNotification != null &&
-                                  (n.id ?? '').isNotEmpty)
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  onPressed: () =>
-                                      onDismissNotification!(n.id!),
-                                  icon: const Icon(
-                                    Icons.close,
-                                    size: 16,
+                              if (n.body.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  n.body,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isDark ? Colors.white70 : Colors.grey[700],
                                   ),
                                 ),
+                              ],
                             ],
                           ),
-                        );
-                      },
+                        ),
+                        const SizedBox(width: 8),
+                        if (onDismissNotification != null && (n.id ?? '').isNotEmpty)
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () => onDismissNotification!(n.id!),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );
